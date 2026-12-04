@@ -195,13 +195,14 @@ impl Names for Read<'_> {
 mod tests {
     use super::*;
     use context::{Alignment, AuthenticatedIdentity, Verified};
-    use xcore::{Established, PartyId, mechanism};
+    use xcore::mechanism::stand_in;
+    use xcore::{Established, PartyId};
 
     fn facts() -> IdentityFacts {
         IdentityFacts::evaluate(
             Alignment::None,
             AuthenticatedIdentity::new(
-                mechanism::mutual_tls(),
+                stand_in::mutual_tls(),
                 "CN=party-x.example",
                 Established::Passed,
                 Verified::Proven,
@@ -210,7 +211,7 @@ mod tests {
             .with_evidence("issuer", "CN=Example CA"),
             Some(
                 AuthenticatedIdentity::new(
-                    mechanism::jwt(),
+                    stand_in::jwt(),
                     "sub=alice",
                     Established::Passed,
                     Verified::Proven,

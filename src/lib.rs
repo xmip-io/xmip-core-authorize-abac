@@ -174,13 +174,14 @@ mod tests {
     use super::*;
     use authorize::Action;
     use context::{Alignment, AuthenticatedIdentity, Verified};
-    use xcore::{Established, PartyId, mechanism};
+    use xcore::mechanism::stand_in;
+    use xcore::{Established, PartyId};
 
     fn token(department: &str) -> IdentityFacts {
         IdentityFacts::evaluate(
             Alignment::None,
             AuthenticatedIdentity::new(
-                mechanism::jwt(),
+                stand_in::jwt(),
                 "sub=alice",
                 Established::Passed,
                 Verified::Proven,
@@ -195,7 +196,7 @@ mod tests {
         IdentityFacts::evaluate(
             Alignment::None,
             AuthenticatedIdentity::new(
-                mechanism::ip(),
+                stand_in::ip(),
                 "10.0.0.9",
                 Established::Passed,
                 Verified::Claimed,
