@@ -5,8 +5,8 @@
 //! One policy at the transport layer: attribute rules over the identity's
 //! facts and the attempt (ADR-0050 section 5). A [`Rule`] permits or denies
 //! where its condition holds. The condition is written in Xmip's one
-//! expression language (ADR-0066 clause 2, `xmip-core-path`'s
-//! `expression`), over the names of the [`Attribute`]s — the mechanism, its
+//! expression language (ADR-0066 clause 2, amendment 2026-11-28,
+//! `xmip-core-expression`), over the names of the [`Attribute`]s — the mechanism, its
 //! class and assurance, the Party, a claim or other evidence by name, the
 //! action, the artifact, the Location: `evidence:department = 'billing' and
 //! location like 'Billing%'`. It is compiled once and decided from its tree,
