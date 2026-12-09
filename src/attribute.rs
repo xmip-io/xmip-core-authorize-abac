@@ -1,12 +1,11 @@
 //! An attribute: one thing a rule's expression may read off the record or
 //! the attempt, by the name the expression writes it as.
 
-use authorize::{Action, Attempt};
+use authorize::{Action, Attempt, record};
 use context::IdentityFacts;
 use expression::{Condition, Names, Operand};
 use std::cell::OnceCell;
 use std::fmt;
-use xcore::Assurance;
 
 /// The prefix of a name that reads a claim or other evidence by its name:
 /// `evidence:department`.
@@ -155,10 +154,7 @@ impl<'a> Read<'a> {
         match attribute {
             Attribute::Mechanism => Some(accountable.mechanism.name()),
             Attribute::Class => Some(self.class.get_or_init(|| accountable.class().to_string())),
-            Attribute::Assurance => Some(match accountable.mechanism.assurance() {
-                Assurance::Identifies => "identifies",
-                Assurance::Authenticates => "authenticates",
-            }),
+            Attribute::Assurance => Some(record::assurance(accountable.mechanism.assurance())),
             Attribute::Party => self
                 .party
                 .get_or_init(|| accountable.party_id.map(|party| party.to_string()))
