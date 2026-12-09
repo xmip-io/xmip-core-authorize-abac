@@ -127,13 +127,12 @@ impl fmt::Display for Attribute {
 
 /// What a rule's expression reads: the record and the attempt, each
 /// attribute by its name. A word the record holds as a value of its own —
-/// the class, the action, the Party's identifier — is written once, the
-/// first time a name asks for it.
+/// the class, the Party's identifier — is written once, the first time a
+/// name asks for it.
 pub(crate) struct Read<'a> {
     identity: &'a IdentityFacts,
     attempt: &'a Attempt,
     class: OnceCell<String>,
-    action: OnceCell<String>,
     party: OnceCell<Option<String>>,
 }
 
@@ -143,7 +142,6 @@ impl<'a> Read<'a> {
             identity,
             attempt,
             class: OnceCell::new(),
-            action: OnceCell::new(),
             party: OnceCell::new(),
         }
     }
@@ -166,10 +164,8 @@ impl<'a> Read<'a> {
                 .get_or_init(|| accountable.party_id.map(|party| party.to_string()))
                 .as_deref(),
             Attribute::Value => Some(&accountable.value),
-            Attribute::Evidence(wanted) => {
-                self.identity.held().find_map(|held| held.evidence(wanted))
-            }
-            Attribute::Action => Some(self.action.get_or_init(|| attempt.action.to_string())),
+            Attribute::Evidence(wanted) => self.evidence(wanted),
+            Attribute::Action => Some(attempt.action.word()),
             Attribute::Artifact => Some(&attempt.artifact),
             Attribute::Location => match attempt.action {
                 Action::Receive | Action::Send => Some(&attempt.artifact),
@@ -179,11 +175,21 @@ impl<'a> Read<'a> {
             Attribute::Path => attempt.path.as_deref(),
         }
     }
+
+    /// A claim or other evidence by `name`, on the transport identity first.
+    fn evidence(&self, name: &str) -> Option<&str> {
+        self.identity.held().find_map(|held| held.evidence(name))
+    }
 }
 
 impl Names for Read<'_> {
+    /// Evidence is read by the claim's name as the expression wrote it, with
+    /// no [`Attribute`] built around a copy of it.
     fn value(&self, name: &str) -> Option<&str> {
-        self.read(&Attribute::named(name)?)
+        match name.strip_prefix(EVIDENCE) {
+            Some(claim) => self.evidence(claim),
+            None => self.read(&Attribute::named(name)?),
+        }
     }
 
     fn absent(&self, name: &str) -> String {
