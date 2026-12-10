@@ -206,11 +206,11 @@ mod tests {
     }
 
     fn expression(text: &str) -> Expression {
-        Expression::parse(text).expect("an expression")
+        Expression::parse(text).expect("the condition should parse")
     }
 
     fn permit(name: &str, condition: &str) -> Rule {
-        Rule::permit(name, expression(condition)).expect("a rule")
+        Rule::permit(name, expression(condition)).expect("the rule should read only attributes")
     }
 
     fn abac() -> Abac {
@@ -224,7 +224,7 @@ mod tests {
                     "unproven-never-sends",
                     expression("assurance = 'identifies' and action in ('send', 'process')"),
                 )
-                .expect("a rule"),
+                .expect("the rule should read only attributes"),
             )
             .rule(permit("the-lan-sends", "value like '10.%'"))
     }
@@ -274,8 +274,10 @@ mod tests {
     fn a_prefix_rule_s_underscore_and_percent_match_only_themselves() {
         let prefixed = |prefix: &str| {
             let condition = Expression::from_condition(Attribute::Artifact.starts_with(prefix))
-                .expect("compiles");
-            Abac::new().rule(Rule::permit("prefixed", condition).expect("a rule"))
+                .expect("the condition should compile");
+            Abac::new().rule(
+                Rule::permit("prefixed", condition).expect("the rule should read only attributes"),
+            )
         };
         let allows = |policy: &Abac, artifact: &str| {
             let attempt = Attempt::now(Action::Send, artifact);
@@ -298,7 +300,8 @@ mod tests {
 
     #[test]
     fn a_rule_that_reads_no_attribute_is_refused_in_words() {
-        let refused = Rule::deny("typo", expression("mechansim = 'ip'")).expect_err("no attribute");
+        let refused = Rule::deny("typo", expression("mechansim = 'ip'"))
+            .expect_err("a rule reading no attribute should be refused");
 
         assert!(
             refused.to_string().contains("rule 'typo' reads mechansim"),
@@ -322,7 +325,7 @@ mod tests {
         // rule before it refuses whatever proves nothing, and a denial ends it.
         let decision = abac()
             .decide(&address(), &Attempt::now(Action::Send, "Billing-EU"))
-            .expect("an opinion");
+            .expect("the policy should have an opinion");
 
         assert_eq!(
             decision.to_string(),
@@ -371,7 +374,8 @@ mod tests {
 
     #[test]
     fn a_rule_says_its_name_and_its_effect() {
-        let rule = Rule::deny("closed", Expression::everything()).expect("a rule");
+        let rule = Rule::deny("closed", Expression::everything())
+            .expect("the rule should read only attributes");
 
         assert_eq!(rule.name(), "closed");
         assert_eq!(rule.effect(), Effect::Deny);
